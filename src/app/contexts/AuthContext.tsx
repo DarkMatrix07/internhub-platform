@@ -12,7 +12,8 @@ interface RegisterInput {
 interface AuthContextValue {
   user: User | null;
   login: (email: string, password: string) => { ok: boolean; error?: string };
-  register: (payload: RegisterInput) => { ok: boolean; error?: string };
+  register: (payload: RegisterInput) => { ok: boolean; error?: string; devOtp?: string };
+  verifyOtp: (email: string, otp: string) => { ok: boolean; error?: string };
   logout: () => void;
   refreshUser: () => void;
 }
@@ -34,6 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return usersRepo.register(payload);
   };
 
+  const verifyOtp = (email: string, otp: string) => {
+    const result = usersRepo.verifyOtp(email, otp);
+    if (!result.ok) return result;
+    setUser(result.user ?? null);
+    return { ok: true };
+  };
+
   const logout = () => {
     usersRepo.logout();
     setUser(null);
@@ -48,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       login,
       register,
+      verifyOtp,
       logout,
       refreshUser,
     }),

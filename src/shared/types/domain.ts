@@ -70,7 +70,6 @@ export interface Evaluation {
 
 export interface Dataset {
   users: User[];
-  currentUser: User | null;
   internships: Internship[];
   applications: Application[];
   tasks: Task[];

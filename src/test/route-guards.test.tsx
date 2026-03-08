@@ -1,6 +1,25 @@
-﻿import { render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+let mockUser: {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  role: "admin" | "student";
+} | null = null;
+
+vi.mock("../shared/storage/repositories", () => ({
+  usersRepo: {
+    getCurrentUser: () => mockUser,
+    login: vi.fn(),
+    register: vi.fn(),
+    verifyOtp: vi.fn(),
+    logout: vi.fn(),
+  },
+}));
+
 import { AuthProvider } from "../app/contexts/AuthContext";
 import { RequireAuth } from "../app/guards/RequireAuth";
 import { RequireRole } from "../app/guards/RequireRole";
@@ -26,7 +45,7 @@ function renderWithAuth(initialPath: string) {
 
 describe("route guards", () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    mockUser = null;
   });
 
   it("redirects unauthenticated users to login", () => {
@@ -35,32 +54,26 @@ describe("route guards", () => {
   });
 
   it("allows authenticated users through RequireAuth", () => {
-    window.localStorage.setItem(
-      "currentUser",
-      JSON.stringify({
-        id: "u1",
-        name: "Admin",
-        email: "admin@example.com",
-        password: "1234",
-        role: "admin",
-      }),
-    );
+    mockUser = {
+      id: "u1",
+      name: "Admin",
+      email: "admin@example.com",
+      password: "",
+      role: "admin",
+    };
 
     renderWithAuth("/private");
     expect(screen.getByText("Private Content")).toBeInTheDocument();
   });
 
   it("blocks wrong role and redirects", () => {
-    window.localStorage.setItem(
-      "currentUser",
-      JSON.stringify({
-        id: "u2",
-        name: "Student",
-        email: "student@example.com",
-        password: "1234",
-        role: "student",
-      }),
-    );
+    mockUser = {
+      id: "u2",
+      name: "Student",
+      email: "student@example.com",
+      password: "",
+      role: "student",
+    };
 
     renderWithAuth("/admin/dashboard");
     expect(screen.getByText("Student Home")).toBeInTheDocument();

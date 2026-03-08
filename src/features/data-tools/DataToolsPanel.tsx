@@ -12,7 +12,7 @@ export function DataToolsPanel() {
   const handleReset = () => {
     dataToolsRepo.resetAll();
     refreshUser();
-    pushToast("Local data reset and reseeded.");
+    pushToast("Database data reset and reseeded.");
   };
 
   const handleExport = () => {
@@ -23,7 +23,7 @@ export function DataToolsPanel() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "internhub-local-data.json";
+    anchor.download = "internhub-dataset.json";
     anchor.click();
     URL.revokeObjectURL(url);
     pushToast("Dataset exported.");
@@ -56,9 +56,9 @@ export function DataToolsPanel() {
 
   return (
     <Card>
-      <h3 className="mb-2 text-base font-semibold text-slate-100">Local Data Tools</h3>
+      <h3 className="mb-2 text-base font-semibold text-slate-100">Data Tools</h3>
       <p className="mb-3 text-xs text-slate-400">
-        Use these utilities during review to reset, export, or import localStorage data.
+        Use these utilities to reset, export, or import the backend dataset.
       </p>
 
       <div className="flex flex-wrap gap-2">

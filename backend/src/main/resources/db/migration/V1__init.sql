@@ -1,0 +1,117 @@
+﻿CREATE TABLE users (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE otp_verifications (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL,
+  otp_hash VARCHAR(255) NOT NULL,
+  purpose VARCHAR(40) NOT NULL,
+  pending_name VARCHAR(120) NULL,
+  pending_password_hash VARCHAR(255) NULL,
+  pending_role VARCHAR(20) NULL,
+  expires_at TIMESTAMP NOT NULL,
+  attempt_count INT NOT NULL DEFAULT 0,
+  max_attempts INT NOT NULL DEFAULT 5,
+  consumed_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_otp_email_purpose (email, purpose)
+);
+
+CREATE TABLE internships (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  skills VARCHAR(500) NOT NULL,
+  duration VARCHAR(100) NOT NULL,
+  stipend VARCHAR(100) NOT NULL,
+  deadline DATE NOT NULL,
+  posted_by_admin_id VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_internships_admin FOREIGN KEY (posted_by_admin_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE applications (
+  id VARCHAR(64) PRIMARY KEY,
+  internship_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_app_internship FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE,
+  CONSTRAINT fk_app_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_application UNIQUE (internship_id, student_id)
+);
+
+CREATE TABLE tasks (
+  id VARCHAR(64) PRIMARY KEY,
+  internship_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  due_date DATE NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_task_internship FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE,
+  CONSTRAINT fk_task_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE reports (
+  id VARCHAR(64) PRIMARY KEY,
+  internship_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  week VARCHAR(20) NOT NULL,
+  summary TEXT NOT NULL,
+  challenges TEXT NOT NULL,
+  learning TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_report_internship FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE,
+  CONSTRAINT fk_report_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE feedbacks (
+  id VARCHAR(64) PRIMARY KEY,
+  internship_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  rating VARCHAR(10) NOT NULL,
+  comment TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_feedback_internship FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE,
+  CONSTRAINT fk_feedback_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_feedback UNIQUE (internship_id, student_id)
+);
+
+CREATE TABLE evaluations (
+  id VARCHAR(64) PRIMARY KEY,
+  internship_id VARCHAR(64) NOT NULL,
+  student_id VARCHAR(64) NOT NULL,
+  score VARCHAR(10) NOT NULL,
+  remarks TEXT NOT NULL,
+  completion_status VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_eval_internship FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE,
+  CONSTRAINT fk_eval_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT uq_evaluation UNIQUE (internship_id, student_id)
+);
+
+CREATE TABLE refresh_tokens (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  token_hash VARCHAR(255) NOT NULL,
+  expires_at TIMESTAMP NOT NULL,
+  revoked_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_refresh_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

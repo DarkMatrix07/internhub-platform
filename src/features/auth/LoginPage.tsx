@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "../../app/contexts/AuthContext";
 import { useToast } from "../../app/contexts/ToastContext";
-import { DEMO_ADMIN_EMAIL, DEMO_PASSWORD, DEMO_STUDENT_EMAIL } from "../../shared/storage/seed";
+import { DEMO_ADMIN_EMAIL, DEMO_PASSWORD, DEMO_STUDENT_EMAIL } from "../../shared/config/demoCredentials";
 import { Button, Card, TextInput } from "../../shared/ui";
 
 const loginSchema = z.object({
